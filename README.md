@@ -37,3 +37,4 @@ Run the focused checks with `uv run python -m unittest discover -s tests`.
 - [ ] Create a skill for transforming draw.io diagrams into PySD models.
   The planned workflow is to integrate online draw.io with Git, pull diagram
   changes locally, and use Claude with the skill to transform them.
+- [ ] Add a draw.io plugin or MCP integration for Claude.
