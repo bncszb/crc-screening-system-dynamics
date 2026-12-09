@@ -1,7 +1,7 @@
 {UTF-8}
-A = INTEG(A change, 0)
+A = INTEG(A change, 30)
     ~ dmnl
-    ~ Illustrative stock; increased by C.
+    ~ Illustrative stock; increased by C. Initial value 30 taken from the diagram node label (user-confirmed; supersedes the note box value 0).
     |
 A change = (C - A) / Adjustment time A
     ~ 1/Year
@@ -17,11 +17,23 @@ B change = (A - B) / Adjustment time B
     |
 C = INTEG(C change, 1)
     ~ dmnl
-    ~ Illustrative stock; decreased by B.
+    ~ Illustrative stock; decreased by B and D.
     |
-C change = (1 / (1 + B) - C) / Adjustment time C
+C change = (1 / (1 + B + D) - C) / Adjustment time C
     ~ 1/Year
-    ~
+    ~ Assumption: D combines with B additively in the denominator, so it lowers C's target like B does (negative polarity).
+    |
+D = k * E
+    ~ dmnl
+    ~ Illustrative auxiliary; increased by E, decreases C. Assumption: D is proportional to E with multiplier k (user-chosen).
+    |
+E = INTEG(0, 20)
+    ~ dmnl
+    ~ Illustrative stock; increases D. Initial value 20 from the diagram node label. Assumption: E has no inflows or outflows (none drawn), so it stays at 20; unit dmnl like the other stocks.
+    |
+k = 0
+    ~ dmnl
+    ~ Sensitivity of D to E. Assumption: k = 0 (user-chosen), so D = 0 and results match the model before E was added.
     |
 Adjustment time A = 1
     ~ Year

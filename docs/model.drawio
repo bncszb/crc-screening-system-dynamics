@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Page-1" id="mlldNXqY4eLgrxdIN008">
-    <mxGraphModel dx="875" dy="648" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -49,7 +49,24 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="2ioXvL1dLzzGM5g3oiWi-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="D" vertex="1">
-          <mxGeometry height="60" width="120" x="90" y="610" as="geometry" />
+          <mxGeometry height="60" width="120" x="180" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="1UmXUU6CQ2g4VUrRjkIi-1" parent="1" style="shape=tape;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="" vertex="1">
+          <mxGeometry height="100" width="120" x="630" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="1UmXUU6CQ2g4VUrRjkIi-2" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;fillColor=#fff2cc;strokeColor=#d6b656;shadow=1;fontStyle=1;fontColor=#67AB9F;" value="Szörföző fiú" vertex="1">
+          <mxGeometry height="60" width="30" x="650" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="0ePFdDdZlU4ZHICcqt5I-2" edge="1" parent="1" source="0ePFdDdZlU4ZHICcqt5I-1" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.667;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="2ioXvL1dLzzGM5g3oiWi-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="0ePFdDdZlU4ZHICcqt5I-3" connectable="0" parent="0ePFdDdZlU4ZHICcqt5I-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="+" vertex="1">
+          <mxGeometry relative="1" x="-0.1777" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="0ePFdDdZlU4ZHICcqt5I-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="&lt;div&gt;E&lt;/div&gt;initial 20" vertex="1">
+          <mxGeometry height="60" width="120" x="425" y="690" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
