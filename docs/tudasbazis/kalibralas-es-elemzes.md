@@ -8,11 +8,14 @@ forgatókönyveiben bízhatunk.
 
 Nem minden paramétert kell illeszteni.
 
+A példák a [példamodellből](README.md#a-példamodell) valók.
+
 - **Közvetlenül mérhető:** az adatokból kiolvasható.
-  *Célpopuláció* (népességi adatok), *FIT-pozitivitási arány* (a
-  szűrőprogram adatai), *Kolonoszkópos kapacitás* (elvégzett vizsgálatok).
+  *Célcsoport* (népességi adatok), *Pozitivitási arány* (a szűrőprogram
+  adatai), *Kapacitás* (elvégzett vizsgálatok).
 - **Illesztendő:** viselkedést ír le, közvetlenül nem figyelhető meg.
-  *Alap részvételi arány*, *Normaerősség*, *Várakozási érzékenység*.
+  Például hogy mennyire növeli az *Ajánlás hatása*, és mennyire csökkenti a
+  *Várakozási idő* a részvételt.
 
 ## Milyen adatok kellenek?
 
@@ -20,16 +23,16 @@ Nem minden paramétert kell illeszteni.
 
 | Adat | Modellváltozó |
 |---|---|
-| elvégzett FIT-tesztek száma | *Szűrés* |
-| pozitív tesztek száma | *Pozitív FIT-beutalók* |
-| követő kolonoszkópiák száma | *Kolonoszkópiák* |
-| várakozási idő vagy várólista | *Várakozási idő*, *Kolonoszkópos várólista* |
-| 50–70 évesek száma | *Célpopuláció* |
+| elvégzett szűrőtesztek száma | *Szűrés* |
+| pozitív tesztek száma | *Beutalások* |
+| követő kolonoszkópiák száma | *Vizsgálatok* |
+| várakozási idő vagy várólista | *Várakozási idő*, *Várólista* |
+| a jogosult korcsoport létszáma | *Célcsoport* |
 
 Lehetséges források: KSH, NEAK, a szűrőprogram jelentései. Hogy pontosan mi
 érhető el, azt még ellenőrizni kell. Megyei bontású adatok különösen
 hasznosak: az eltérések segítenek szétválasztani a hasonló hatású
-paramétereket (például az alap részvételt és a normaerősséget).
+paramétereket (például a kezdeti részvételi arányt és az ajánlás hatását).
 
 ## Az illesztés menete
 
@@ -78,10 +81,30 @@ A tartósan megmaradó többlet az, amit a ráfordítással megvásárolunk. Ha 
 elosztjuk a költséggel, összehasonlíthatók a beavatkozások: hány további
 szűrés jut egy forintra.
 
-> **Figyelem:** a jelenlegi modellben a *Szűrt lakosság* minden valaha
-> elvégzett tesztet tartalmaz, és sosem csökken. Ezért itt minden egyszeri
-> kampány hatása örökre megmaradna. Impulzuskísérlet előtt ezt a készletet
-> „az elmúlt két évben szűrtek” készletére kell cserélni, kiáramlással.
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#2563eb, #dc2626"
+---
+xychart-beta
+  title "Egyéves kampány hatása a Szűrtek számára (szemléltető)"
+  x-axis "Év" [0, 1, 2, 3, 4, 5]
+  y-axis "Szűrtek (ezer fő)" 0 --> 40
+  line [30, 36, 37, 38, 39, 40]
+  line [30, 36, 34, 32, 31, 30]
+```
+
+> **Példa:** a példamodellben a *Szűrtek* a *Lejárat* révén folyamatosan
+> fogynak (B2 hurok). Egy egyéves kampány megnöveli a számukat, de ha az
+> ajánlás (R1) gyenge, a többlet a lejáratokkal elfogy, és a szint
+> visszaesik (piros görbe). Ha R1 elég erős, a kampány után is tovább nő
+> (kék görbe). A görbék szemléltetők, nem szimulációs eredmények.
+
+Tanulság: egy készlet, amely sosem csökken (például „valaha szűrtek”),
+hamisan mutatna minden egyszeri hatást tartósnak. Impulzuskísérlethez a
+modellben legyen kiáramlás.
 
 Ígéretes erősítő hurkok, amelyeket érdemes lehet felrajzolni és adatokkal
 ellenőrizni:
@@ -92,4 +115,4 @@ ellenőrizni:
 - **Bizalom az eredmények révén:** a korán felismert esetek híre növeli a
   bizalmat.
 - **Kapacitásbeli tanulás:** a több vizsgálat gyorsabb ellátást hoz, ami
-  gyengíti a B1 fékező hatását.
+  gyengíti a B1 (torlódás) fékező hatását.

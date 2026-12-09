@@ -14,7 +14,7 @@ A modell három alakban létezik, és mindegyiknek megvan a maga szerepe:
    `just download-model`. Felülírja a helyi példányt.
 2. **A diagram szerkesztése.** Minden elemnél az első sor a név; alatta a
    típus (*Készlet*, *Áramlás*, *Segédváltozó*, *Paraméter*), majd az érték
-   vagy az egyenlet, például `= Szűrés × FIT-pozitivitási arány`. A nyilakra
+   vagy az egyenlet, például `= Szűrés × Pozitivitási arány`. A nyilakra
    írjuk a polaritást (`+` vagy `-`); az anyagáramlás vastag nyíl.
 3. **A Vensim-modell elkészítése:** `just diagram-to-mdl`. Claude elolvassa a
    diagramot, rákérdez a hiányzó vagy ellentmondó részekre, majd megírja a

@@ -24,4 +24,4 @@
 | forgatókönyv | scenario | egy beavatkozás szimulációja |
 | impulzuskísérlet | pulse experiment | egyszeri beavatkozás, majd a hatás tartósságának mérése |
 | FIT (széklet immunkémiai teszt) | faecal immunochemical test | a szűrés első lépése |
-| célpopuláció | target population | a szűrésre jogosultak (itt az 50–70 évesek) |
+| célcsoport, célpopuláció | target population | a szűrésre jogosultak köre |
