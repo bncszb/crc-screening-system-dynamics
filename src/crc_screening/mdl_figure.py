@@ -1,6 +1,6 @@
 """Draw models/model.mdl in the layout of docs/model.drawio, as docs/model-from-mdl.svg.
 
-Usage: python scripts/mdl_figure.py
+Usage: uv run mdl-figure
 
 Deterministic: the structure, values and polarities come only from the model;
 the diagram supplies node positions and the expected links for comparison.
@@ -29,7 +29,7 @@ from pathlib import Path
 
 import pysd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MDL = ROOT / "models" / "model.mdl"
 DRAWIO = ROOT / "docs" / "model.drawio"
 SVG = ROOT / "docs" / "model-from-mdl.svg"

@@ -17,4 +17,4 @@ diagram-to-mdl:
     claude "/drawio-to-mdl"
 
 figure:
-    uv run python scripts/mdl_figure.py
+    uv run mdl-figure
