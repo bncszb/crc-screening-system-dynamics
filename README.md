@@ -12,6 +12,13 @@ A, B, and C are dimensionless stocks. In years, the assumed dynamics are
 year; initial values are A = 0, B = 0, C = 1. PySD uses Euler integration
 from year 0 to 20 with a 0.125-year step.
 
+The figure below is drawn from [model.mdl](models/model.mdl) by `just figure`,
+in the diagram's layout, so the two can be compared directly. Signs are
+computed from the equations; anything that disagrees with the diagram is red
+(`0` means the link has no effect with the current values).
+
+![Model structure computed from model.mdl](docs/model-from-mdl.svg)
+
 Run the generated PySD model:
 
 ```python

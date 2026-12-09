@@ -89,12 +89,12 @@ def saveper():
 )
 def a():
     """
-    Illustrative stock; increased by C.
+    Illustrative stock; increased by C. Initial value 30 taken from the diagram node label (user-confirmed; supersedes the note box value 0).
     """
     return _integ_a()
 
 
-_integ_a = Integ(lambda: a_change(), lambda: 0, "_integ_a")
+_integ_a = Integ(lambda: a_change(), lambda: 30, "_integ_a")
 
 
 @component.add(
@@ -147,7 +147,7 @@ def b_change():
 )
 def c():
     """
-    Illustrative stock; decreased by B.
+    Illustrative stock; decreased by B and D.
     """
     return _integ_c()
 
@@ -160,10 +160,53 @@ _integ_c = Integ(lambda: c_change(), lambda: 1, "_integ_c")
     units="1/Year",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"b": 1, "c": 1, "adjustment_time_c": 1},
+    depends_on={"b": 1, "d": 1, "c": 1, "adjustment_time_c": 1},
 )
 def c_change():
-    return (1 / (1 + b()) - c()) / adjustment_time_c()
+    """
+    Assumption: D combines with B additively in the denominator, so it lowers C's target like B does (negative polarity).
+    """
+    return (1 / (1 + b() + d()) - c()) / adjustment_time_c()
+
+
+@component.add(
+    name="D",
+    units="dmnl",
+    comp_type="Auxiliary",
+    comp_subtype="Normal",
+    depends_on={"k": 1, "e": 1},
+)
+def d():
+    """
+    Illustrative auxiliary; increased by E, decreases C. Assumption: D is proportional to E with multiplier k (user-chosen).
+    """
+    return k() * e()
+
+
+@component.add(
+    name="E",
+    units="dmnl",
+    comp_type="Stateful",
+    comp_subtype="Integ",
+    depends_on={"_integ_e": 1},
+    other_deps={"_integ_e": {"initial": {}, "step": {}}},
+)
+def e():
+    """
+    Illustrative stock; increases D. Initial value 20 from the diagram node label. Assumption: E has no inflows or outflows (none drawn), so it stays at 20; unit dmnl like the other stocks.
+    """
+    return _integ_e()
+
+
+_integ_e = Integ(lambda: 0, lambda: 20, "_integ_e")
+
+
+@component.add(name="k", units="dmnl", comp_type="Constant", comp_subtype="Normal")
+def k():
+    """
+    Sensitivity of D to E. Assumption: k = 0 (user-chosen), so D = 0 and results match the model before E was added.
+    """
+    return 0
 
 
 @component.add(
