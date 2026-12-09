@@ -29,13 +29,16 @@ from pathlib import Path
 
 import pysd
 
-ROOT = Path(__file__).resolve().parents[2]
-MDL = ROOT / "models" / "model.mdl"
-DRAWIO = ROOT / "docs" / "model.drawio"
-SVG = ROOT / "docs" / "model-from-mdl.svg"
-SAMPLES = 5
-RED = "#c0392b"
-FILL = {"Stock": "#dae8fc", "Auxiliary": "#fff2cc", "Constant": "#eeeeee"}
+from crc_screening.config import (
+    DRAWIO,
+    FIGURE_FILL,
+    FIGURE_INK,
+    FIGURE_MISMATCH,
+    FIGURE_SVG,
+    MDL,
+    POLARITY_SAMPLES,
+    ROOT,
+)
 
 
 @dataclass
@@ -129,7 +132,7 @@ class Model:
         final = float(self.model.components.final_time()) - self.dt
         start = float(self.model.components.initial_time())
         steps = round((final - start) / self.dt)
-        self.times = sorted({start + self.dt * round(steps * i / (SAMPLES - 1)) for i in range(SAMPLES)})
+        self.times = sorted({start + self.dt * round(steps * i / (POLARITY_SAMPLES - 1)) for i in range(POLARITY_SAMPLES)})
         self.model.reload()
         self.baseline = self.model.run(
             return_timestamps=self.times, return_columns=[self.real[p] for p in self.real if p != "time"]
@@ -222,14 +225,14 @@ def render(model: Model, boxes: dict[str, Box], links: set, signs: dict) -> str:
         sign = model_links.get((source, target), "")
         expected = signs.get((source, target))
         if not in_model:
-            colour, dash, label = RED, ' stroke-dasharray="6 4"', f"missing ({expected or '?'})"
+            colour, dash, label = FIGURE_MISMATCH, ' stroke-dasharray="6 4"', f"missing ({expected or '?'})"
         elif not in_diagram:
-            colour, dash, label = RED, "", f"{sign} (not in diagram)"
+            colour, dash, label = FIGURE_MISMATCH, "", f"{sign} (not in diagram)"
         elif expected and expected != sign:
-            colour, dash, label = RED, "", f"{sign} (diagram {expected})"
+            colour, dash, label = FIGURE_MISMATCH, "", f"{sign} (diagram {expected})"
         else:
-            colour, dash, label = "#333333", "", sign
-        marker = "arrow-red" if colour == RED else "arrow"
+            colour, dash, label = FIGURE_INK, "", sign
+        marker = "arrow-red" if colour == FIGURE_MISMATCH else "arrow"
         out.append(
             f'<path d="M{sx:.1f},{sy:.1f} Q{2 * mx - (sx + tx) / 2:.1f},{2 * my - (sy + ty) / 2:.1f} '
             f'{tx:.1f},{ty:.1f}" fill="none" stroke="{colour}" stroke-width="1.5"{dash} marker-end="url(#{marker})"/>'
@@ -238,7 +241,7 @@ def render(model: Model, boxes: dict[str, Box], links: set, signs: dict) -> str:
 
     for py, name in sorted(shown.items(), key=lambda item: item[1]):
         box, kind = boxes[name], model.kind[py]
-        stroke = RED if py in added else "#333333"
+        stroke = FIGURE_MISMATCH if py in added else FIGURE_INK
         if kind == "Stock":
             detail = f"initial {model.baseline.iloc[0][model.real[py]]:g}"
         else:
@@ -247,7 +250,7 @@ def render(model: Model, boxes: dict[str, Box], links: set, signs: dict) -> str:
         cx, cy = box.center
         out.append(
             f'<rect x="{box.x}" y="{box.y}" width="{box.w}" height="{box.h}" rx="10" '
-            f'fill="{FILL[kind]}" stroke="{stroke}" stroke-width="1.5"/>'
+            f'fill="{FIGURE_FILL[kind]}" stroke="{stroke}" stroke-width="1.5"/>'
         )
         out.append(text(cx, cy - 10, name, font_weight="bold"))
         out.append(text(cx, cy + 6, kind + (" (not in diagram)" if py in added else ""), font_size="11"))
@@ -257,10 +260,10 @@ def render(model: Model, boxes: dict[str, Box], links: set, signs: dict) -> str:
         cx, cy = box.center
         out.append(
             f'<rect x="{box.x}" y="{box.y}" width="{box.w}" height="{box.h}" rx="10" '
-            f'fill="white" stroke="{RED}" stroke-width="1.5" stroke-dasharray="6 4"/>'
+            f'fill="white" stroke="{FIGURE_MISMATCH}" stroke-width="1.5" stroke-dasharray="6 4"/>'
         )
-        out.append(text(cx, cy - 4, name, font_weight="bold", fill=RED))
-        out.append(text(cx, cy + 12, "missing in model", font_size="11", fill=RED))
+        out.append(text(cx, cy - 4, name, font_weight="bold", fill=FIGURE_MISMATCH))
+        out.append(text(cx, cy + 12, "missing in model", font_size="11", fill=FIGURE_MISMATCH))
 
     xs = [v for b in boxes.values() for v in (b.x, b.x + b.w)]
     ys = [v for b in boxes.values() for v in (b.y, b.y + b.h)]
@@ -279,8 +282,8 @@ def render(model: Model, boxes: dict[str, Box], links: set, signs: dict) -> str:
             header,
             f'<rect x="{x0:g}" y="{y0:g}" width="{width:g}" height="{height:g}" fill="white"/>',
             "<defs>",
-            marker.format(id="arrow", fill="#333333"),
-            marker.format(id="arrow-red", fill=RED),
+            marker.format(id="arrow", fill=FIGURE_INK),
+            marker.format(id="arrow-red", fill=FIGURE_MISMATCH),
             "</defs>",
             *out,
             "</svg>",
@@ -294,8 +297,8 @@ def main() -> None:
     boxes, links, signs = read_diagram()
     with tempfile.TemporaryDirectory() as directory:
         model = Model(Path(directory))
-        SVG.write_text(render(model, boxes, links, signs))
-    print(f"Wrote {SVG.relative_to(ROOT)}.")
+        FIGURE_SVG.write_text(render(model, boxes, links, signs))
+    print(f"Wrote {FIGURE_SVG.relative_to(ROOT)}.")
 
 
 if __name__ == "__main__":
