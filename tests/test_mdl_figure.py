@@ -140,7 +140,7 @@ def test_read_diagram_collects_connected_nodes_edges_and_signs(tmp_path: Path) -
             vertex("note", "Free text note", 400, 400),
             edge("ab", "a", "b", label="+"),
             edge("bc", "b", "c", value="-"),
-            edge("ca", "c", "a"),
+            edge("ca", "c", "a", value="−"),
             '<mxCell id="flow" edge="1" parent="1" source="a" target="c" style="strokeWidth=4;">'
             '<mxGeometry relative="1" as="geometry"/></mxCell>',
             '<mxCell id="dangling" edge="1" parent="1" source="a"/>',
@@ -150,7 +150,7 @@ def test_read_diagram_collects_connected_nodes_edges_and_signs(tmp_path: Path) -
     assert set(boxes) == {"A", "B", "C"}
     assert boxes["B"] == Box(200, 0, 120, 60)
     assert links == {("A", "B"), ("B", "C"), ("C", "A"), ("A", "C")}
-    assert signs == {("A", "B"): "+", ("B", "C"): "-"}
+    assert signs == {("A", "B"): "+", ("B", "C"): "-", ("C", "A"): "-"}
     assert material == {("A", "C")}
 
 

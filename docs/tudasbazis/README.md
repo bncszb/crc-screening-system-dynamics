@@ -14,8 +14,7 @@ projekt aktuális modelljéből. A számok szemléltetők.
    érvényesítés, forgatókönyvek, egyszeri beavatkozások.
 5. [Szótár](szotar.md): magyar–angol szakszavak.
 
-A diagram rajzolási szabályai: [drawing-guide.md](../drawing-guide.md)
-(angolul).
+A diagram rajzolásához: [rajzolási útmutató](../rajzolasi-utmutato.md).
 
 ## A példamodell
 

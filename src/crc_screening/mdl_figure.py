@@ -109,7 +109,8 @@ def read_diagram(
             if c.get("parent") == edge.get("id")
             for line in label_lines(c.get("value", ""))
         ]
-        sign = next((t for t in texts if t in {"+", "-", "?"}), None)
+        signs_found = (t.replace("−", "-").replace("–", "-") for t in texts)  # minus sign, en dash
+        sign = next((t for t in signs_found if t in {"+", "-", "?"}), None)
         if sign:
             signs[pair] = sign
     return boxes, links, signs, material

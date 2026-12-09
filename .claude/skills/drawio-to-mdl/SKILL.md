@@ -6,8 +6,9 @@ description: Translate the draw.io system dynamics diagram (docs/model.drawio) i
 # draw.io → Vensim .mdl
 
 Input: `docs/model.drawio`. Output: `models/model.mdl`. Nothing else is
-changed or run. Interpretation rules are in `docs/drawing-guide.md`; read it
-first, especially sections 2–5, 9 and 12.
+changed or run. The drawing conventions are in `docs/rajzolasi-utmutato.md`
+(Hungarian, short): read it first. It is a proposal, not a rule: interpret
+diagrams that deviate from it, and ask when the meaning is unclear.
 
 ## 1. Read the diagram
 
@@ -60,8 +61,8 @@ equation, and the sign of the partial derivative matches the polarity.
 
 Present the missing and conflicting items in one list, each with a suggested
 value or equation and its effect, and wait for answers. Never invent
-equations, values or combination rules silently (drawing guide sections 5
-and 9). If the user asks you to go ahead with your suggestions, record each
+equations, values or combination rules silently (guide section 3: arrows do
+not say how several inputs combine). If the user asks you to go ahead with your suggestions, record each
 one in the `.mdl` comment field as `Assumption: ...`.
 
 ## 4. Write models/model.mdl

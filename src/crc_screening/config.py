@@ -12,7 +12,7 @@ GENERATED_MODEL = ROOT / "src" / "crc_screening" / "gen" / "model.py"
 # Model figure (mdl-figure)
 FIGURE_SVG = ROOT / "docs" / "model-from-mdl.svg"
 POLARITY_SAMPLES = 5  # points of the baseline run where link polarity is measured
-MATERIAL_STROKE = 3  # diagram arrows at least this thick are material flows (drawing guide 3.1)
+MATERIAL_STROKE = 3  # diagram arrows at least this thick are material flows (docs/rajzolasi-utmutato.md, section 3)
 FIGURE_INK = "#333333"
 FIGURE_MISMATCH = "#c0392b"
 FIGURE_FILL = {"Stock": "#dae8fc", "Auxiliary": "#fff2cc", "Constant": "#eeeeee"}

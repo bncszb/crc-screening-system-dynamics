@@ -13,4 +13,4 @@ Magyarországon. A modell és az értékei példák, nem validált adatok.
   [első megnyitás](tudasbazis/projekt-lepesei.md)).
 - [A modell a szimulációs forrásból rajzolva](model-from-mdl.svg): a diagram
   elrendezésében, a modellből számolt polaritásokkal; az eltérések pirosak.
-- [Drawing guide](drawing-guide.md): a diagram rajzolási szabályai (angolul).
+- [Rajzolási útmutató](rajzolasi-utmutato.md): javaslat a diagram rajzolásához.
