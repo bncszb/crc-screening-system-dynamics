@@ -9,3 +9,5 @@ wheels/
 # Virtual environments
 .venv
 .DS_Store
+# Diagram sync state (just download-model / upload-model)
+.model-sync
