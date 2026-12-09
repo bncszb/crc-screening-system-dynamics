@@ -18,3 +18,6 @@ diagram-to-mdl:
 
 figure:
     uv run mdl-figure
+
+test:
+    uv run pytest

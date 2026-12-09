@@ -35,8 +35,7 @@ The editable Vensim source is [model.mdl](models/model.mdl);
 [model.py](src/crc_screening/gen/model.py) is generated from it by PySD. After
 editing the source, regenerate the Python model with `just translate`.
 
-Run the focused checks with `uv run python -m unittest discover -s tests` and
-`just check`.
+Run the tests with `just test` and the linters with `just check`.
 
 ## From diagram to model
 

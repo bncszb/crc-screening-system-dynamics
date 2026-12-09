@@ -72,11 +72,13 @@ def label_lines(value: str) -> list[str]:
     return [line.strip() for line in text.splitlines() if line.strip()]
 
 
-def read_diagram() -> tuple[dict[str, Box], set[tuple[str, str]], dict[tuple[str, str], str]]:
+def read_diagram(
+    path: Path = DRAWIO,
+) -> tuple[dict[str, Box], set[tuple[str, str]], dict[tuple[str, str], str]]:
     """Return connected nodes by name, edges, and edge polarities from the diagram."""
-    root = ET.parse(DRAWIO).getroot().find("diagram/mxGraphModel/root")
+    root = ET.parse(path).getroot().find("diagram/mxGraphModel/root")
     if root is None:
-        raise SystemExit(f"{DRAWIO.name} must be saved uncompressed.")
+        raise SystemExit(f"{path.name} must be saved uncompressed.")
     cells = list(root.iter("mxCell"))
     edges = [c for c in cells if c.get("edge") == "1"]
     connected = {c.get(end) for c in edges for end in ("source", "target")}
@@ -105,8 +107,8 @@ def read_diagram() -> tuple[dict[str, Box], set[tuple[str, str]], dict[tuple[str
     return boxes, links, signs
 
 
-def read_equations() -> dict[str, str]:
-    text = MDL.read_text().removeprefix("{UTF-8}")
+def read_equations(path: Path = MDL) -> dict[str, str]:
+    text = path.read_text().removeprefix("{UTF-8}")
     equations = {}
     for entry in text.split("|"):
         definition = entry.split("~")[0].strip()
@@ -117,9 +119,10 @@ def read_equations() -> dict[str, str]:
 
 
 class Model:
-    def __init__(self, directory: Path) -> None:
-        source = directory / MDL.name
-        shutil.copyfile(MDL, source)
+    def __init__(self, directory: Path, mdl: Path = MDL) -> None:
+        self.mdl = mdl
+        source = directory / mdl.name
+        shutil.copyfile(mdl, source)
         self.model = pysd.read_vensim(source)
         doc = self.model.doc.set_index("Py Name")
         self.real = {str(py): str(row["Real Name"]) for py, row in doc.iterrows()}
@@ -132,7 +135,9 @@ class Model:
         final = float(self.model.components.final_time()) - self.dt
         start = float(self.model.components.initial_time())
         steps = round((final - start) / self.dt)
-        self.times = sorted({start + self.dt * round(steps * i / (POLARITY_SAMPLES - 1)) for i in range(POLARITY_SAMPLES)})
+        self.times = sorted(
+            {start + self.dt * round(steps * i / (POLARITY_SAMPLES - 1)) for i in range(POLARITY_SAMPLES)}
+        )
         self.model.reload()
         self.baseline = self.model.run(
             return_timestamps=self.times, return_columns=[self.real[p] for p in self.real if p != "time"]
@@ -193,7 +198,7 @@ def text(x: float, y: float, content: str, **attrs: str) -> str:
 
 
 def render(model: Model, boxes: dict[str, Box], links: set, signs: dict) -> str:
-    equations = read_equations()
+    equations = read_equations(model.mdl)
     by_name = {normalize(model.real[py]): py for py in model.real}
     shown = {by_name[normalize(n)]: n for n in boxes if normalize(n) in by_name}
     missing_nodes = [n for n in boxes if normalize(n) not in by_name]
