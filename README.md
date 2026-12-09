@@ -46,3 +46,8 @@ Run `just diagram-to-mdl` to start Claude Code with the
 `docs/model.drawio` (node labels, edge labels and free text boxes), asks about
 missing or conflicting information, and updates `models/model.mdl`. Then run
 `just translate` to regenerate the PySD model.
+
+## Tudásbázis
+
+Hungarian introduction to the concepts and the workflow, with examples from
+the model: [docs/tudasbazis](docs/tudasbazis/README.md).
