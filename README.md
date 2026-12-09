@@ -3,6 +3,8 @@
 The [diagram](docs/model.drawio) describes a balancing loop: A increases B,
 B decreases C, and C increases A. Its equations and values are illustrative,
 not a validated colorectal cancer screening model.
+[Open it in diagrams.net](https://app.diagrams.net/#Hbncszb%2Fcrc-screening-system-dynamics%2Fmain%2Fdocs%2Fmodel.drawio)
+to view or edit it from GitHub.
 
 A, B, and C are dimensionless stocks. In years, the assumed dynamics are
 `dA/dt = (C - A) / tau A`, `dB/dt = (A - B) / tau B`, and
