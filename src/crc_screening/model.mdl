@@ -1,0 +1,53 @@
+{UTF-8}
+A = INTEG(A change, 0)
+    ~ dmnl
+    ~ Illustrative stock; increased by C.
+    |
+A change = (C - A) / Adjustment time A
+    ~ 1/Year
+    ~
+    |
+B = INTEG(B change, 0)
+    ~ dmnl
+    ~ Illustrative stock; increased by A.
+    |
+B change = (A - B) / Adjustment time B
+    ~ 1/Year
+    ~
+    |
+C = INTEG(C change, 1)
+    ~ dmnl
+    ~ Illustrative stock; decreased by B.
+    |
+C change = (1 / (1 + B) - C) / Adjustment time C
+    ~ 1/Year
+    ~
+    |
+Adjustment time A = 1
+    ~ Year
+    ~
+    |
+Adjustment time B = 1
+    ~ Year
+    ~
+    |
+Adjustment time C = 1
+    ~ Year
+    ~
+    |
+INITIAL TIME = 0
+    ~ Year
+    ~
+    |
+FINAL TIME = 20
+    ~ Year
+    ~
+    |
+TIME STEP = 0.125
+    ~ Year
+    ~
+    |
+SAVEPER = TIME STEP
+    ~ Year
+    ~
+    |
