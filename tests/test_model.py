@@ -6,11 +6,13 @@ from pathlib import Path
 
 import pysd
 
-MODEL_DIR = Path(__file__).resolve().parents[1] / "src" / "crc_screening"
+ROOT = Path(__file__).resolve().parents[1]
+MODEL_SOURCE = ROOT / "models" / "model.mdl"
+GENERATED_MODEL = ROOT / "src" / "crc_screening" / "gen" / "model.py"
 
 
 def load_model():
-    return pysd.load(MODEL_DIR / "model.py")
+    return pysd.load(GENERATED_MODEL)
 
 
 class ModelTests(unittest.TestCase):
@@ -43,7 +45,7 @@ class ModelTests(unittest.TestCase):
     def test_generated_model_matches_vensim_source(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "model.mdl"
-            shutil.copyfile(MODEL_DIR / "model.mdl", source)
+            shutil.copyfile(MODEL_SOURCE, source)
             translated = pysd.read_vensim(source)
             expected = translated.run(return_columns=["A", "B", "C"])
         actual = load_model().run(return_columns=["A", "B", "C"])
