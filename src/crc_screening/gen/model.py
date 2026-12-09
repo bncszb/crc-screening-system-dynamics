@@ -5,8 +5,8 @@ Translated using PySD
 
 from pathlib import Path
 
-from pysd.py_backend.statefuls import Integ
 from pysd import Component
+from pysd.py_backend.statefuls import Integ
 
 __pysd_version__ = "3.15.0"
 
