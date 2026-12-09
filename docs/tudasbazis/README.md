@@ -8,8 +8,8 @@ projekt aktuális modelljéből. A számok szemléltetők.
    mértékegységek.
 2. [Visszacsatolási hurkok](hurkok.md): polaritás, erősítő és kiegyenlítő
    hurok, késleltetés, hurokdominancia.
-3. [A modellezés menete a repóban](munkafolyamat.md): diagramtól a
-   szimulációig, `just` parancsokkal.
+3. [A projekt lépései](projekt-lepesei.md): a diagram megosztásától az
+   erős erősítő hurkok kereséséig.
 4. [Kalibrálás és elemzés](kalibralas-es-elemzes.md): adatok, illesztés,
    érvényesítés, forgatókönyvek, egyszeri beavatkozások.
 5. [Szótár](szotar.md): magyar–angol szakszavak.

@@ -7,9 +7,10 @@ Magyarországon. A modell és az értékei példák, nem validált adatok.
 
 - [Tudásbázis](tudasbazis/README.md): magyar nyelvű bevezető a
   rendszerdinamika alapfogalmaihoz, példákkal.
-- [A modell diagramja](https://app.diagrams.net/#Hbncszb%2Fcrc-screening-system-dynamics%2Fmain%2Fdocs%2Fmodel.drawio)
-  megnyitva a diagrams.net szerkesztőben
-  ([letöltés](model.drawio)).
+- [A modell diagramja](https://app.diagrams.net/#G1KFedmKP1mpuokNLk-DRWpbdUQQ5bpUg3)
+  a diagrams.net szerkesztőben, a közösen szerkesztett Google Drive-fájl
+  (szerkesztői jog és a draw.io engedélyezése kell hozzá:
+  [első megnyitás](tudasbazis/projekt-lepesei.md)).
 - [A modell a szimulációs forrásból rajzolva](model-from-mdl.svg): a diagram
   elrendezésében, a modellből számolt polaritásokkal; az eltérések pirosak.
 - [Drawing guide](drawing-guide.md): a diagram rajzolási szabályai (angolul).
