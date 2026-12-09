@@ -12,3 +12,6 @@ translate:
     cp models/model.mdl src/crc_screening/gen/model.mdl
     uv run python -c "import pysd; pysd.read_vensim('src/crc_screening/gen/model.mdl')"
     rm src/crc_screening/gen/model.mdl
+
+diagram-to-mdl:
+    claude "/drawio-to-mdl"

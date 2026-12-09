@@ -19,24 +19,29 @@ from pathlib import Path
 import crc_screening
 import pysd
 
-model_path = Path(crc_screening.__file__).with_name("model.py")
+model_path = Path(crc_screening.__file__).parent / "gen" / "model.py"
 model = pysd.load(model_path)
 print(model.run(return_columns=["A", "B", "C"]))
 ```
 
-The editable Vensim source is [model.mdl](src/crc_screening/model.mdl);
-[model.py](src/crc_screening/model.py) is generated from it by PySD. After
-editing the source, regenerate the Python model with:
+The editable Vensim source is [model.mdl](models/model.mdl);
+[model.py](src/crc_screening/gen/model.py) is generated from it by PySD. After
+editing the source, regenerate the Python model with `just translate`.
 
-```sh
-uv run python -c 'import pysd; pysd.read_vensim("src/crc_screening/model.mdl")'
-```
+Run the focused checks with `uv run python -m unittest discover -s tests` and
+`just check`.
 
-Run the focused checks with `uv run python -m unittest discover -s tests`.
+## From diagram to model
+
+Run `just diagram-to-mdl` to start Claude Code with the
+[drawio-to-mdl skill](.claude/skills/drawio-to-mdl/SKILL.md). It reads
+`docs/model.drawio` (node labels, edge labels and free text boxes), asks about
+missing or conflicting information, and updates `models/model.mdl`. Then run
+`just translate` to regenerate the PySD model.
 
 ## TODO
 
-- [ ] Create a skill for transforming draw.io diagrams into PySD models.
+- [x] Create a skill for transforming draw.io diagrams into PySD models.
   The planned workflow is to integrate online draw.io with Git, pull diagram
   changes locally, and use Claude with the skill to transform them.
 - [ ] Add a draw.io plugin or MCP integration for Claude.
