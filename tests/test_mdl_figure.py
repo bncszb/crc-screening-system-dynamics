@@ -5,6 +5,8 @@ import pytest
 from crc_screening.mdl_figure import (
     Box,
     Model,
+    align_material,
+    compare,
     label_lines,
     normalize,
     read_diagram,
@@ -96,6 +98,7 @@ def model(mdl: Path, tmp_path: Path) -> Model:
 
 def test_normalize_ignores_case_and_spacing() -> None:
     assert normalize("  Adjustment   time A ") == "adjustment time a"
+    assert normalize('"FIT-pozitivitási arány"') == "fit-pozitivitási arány"
 
 
 @pytest.mark.parametrize(
@@ -138,14 +141,34 @@ def test_read_diagram_collects_connected_nodes_edges_and_signs(tmp_path: Path) -
             edge("ab", "a", "b", label="+"),
             edge("bc", "b", "c", value="-"),
             edge("ca", "c", "a"),
+            '<mxCell id="flow" edge="1" parent="1" source="a" target="c" style="strokeWidth=4;">'
+            '<mxGeometry relative="1" as="geometry"/></mxCell>',
             '<mxCell id="dangling" edge="1" parent="1" source="a"/>',
         )
     )
-    boxes, links, signs = read_diagram(path)
+    boxes, links, signs, material = read_diagram(path)
     assert set(boxes) == {"A", "B", "C"}
     assert boxes["B"] == Box(200, 0, 120, 60)
-    assert links == {("A", "B"), ("B", "C"), ("C", "A")}
+    assert links == {("A", "B"), ("B", "C"), ("C", "A"), ("A", "C")}
     assert signs == {("A", "B"): "+", ("B", "C"): "-"}
+    assert material == {("A", "C")}
+
+
+def test_align_material_matches_inflows_and_outflows_to_the_model() -> None:
+    material = {("Inflow", "Stock"), ("Stock", "Outflow")}
+    model_links = {("Inflow", "Stock"): "+", ("Outflow", "Stock"): "-"}
+    links, signs = align_material(set(material), {}, material, model_links)
+    assert links == {("Inflow", "Stock"), ("Outflow", "Stock")}
+    assert signs == {("Inflow", "Stock"): "+", ("Outflow", "Stock"): "-"}
+
+
+def test_render_matches_a_drawn_outflow(model: Model) -> None:
+    boxes = {"S": Box(0, 0, 120, 60), "X": Box(300, 0, 120, 60)}
+    drawn = {("S", "X"), ("X", "S")}
+    # S -> X drawn as a thick outflow arrow: the model's S -> X influence (-) exists,
+    # so it stays an ordinary link and keeps its own sign.
+    svg = render(model, boxes, drawn, {("X", "S"): "+", ("S", "X"): "-"}, {("S", "X")})
+    assert "not in diagram" not in svg and "missing" not in svg
 
 
 def test_read_diagram_rejects_compressed_files(tmp_path: Path) -> None:
@@ -195,3 +218,27 @@ def test_render_adds_stocks_missing_from_the_diagram(model: Model) -> None:
     svg = render(model, {"X": Box(0, 0, 120, 60)}, set(), {})
     assert "Stock (not in diagram)" in svg
     assert "- (not in diagram)" in svg  # S -> X exists only in the model
+
+
+def test_mismatches_lists_every_disagreement(model: Model) -> None:
+    boxes = {"S": Box(0, 0, 120, 60), "X": Box(300, 0, 120, 60), "Y": Box(0, 200, 120, 60), "Q": Box(300, 200, 120, 60)}
+    links = {("X", "S"), ("Q", "S")}
+    signs = {("X", "S"): "-", ("Q", "S"): "+"}
+    assert compare(model, boxes, links, signs).mismatches() == [
+        "Element only in the diagram: Q",
+        "Link only in the diagram: Q -> S (+)",
+        "Link only in the model: S -> X (-)",
+        "Link only in the model: S -> Y (0)",
+        "Polarity differs: X -> S is + in the model, - in the diagram",
+    ]
+
+
+def test_mismatches_reports_stocks_missing_from_the_diagram(model: Model) -> None:
+    comparison = compare(model, {"X": Box(0, 0, 120, 60)}, set(), {})
+    assert "Stock only in the model: S" in comparison.mismatches()
+
+
+def test_matching_diagram_has_no_mismatches(model: Model) -> None:
+    boxes = {"S": Box(0, 0, 120, 60), "X": Box(300, 0, 120, 60)}
+    links = {("X", "S"), ("S", "X")}
+    assert compare(model, boxes, links, {("X", "S"): "+", ("S", "X"): "-"}).mismatches() == []

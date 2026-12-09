@@ -16,6 +16,8 @@ The figure below is drawn from [model.mdl](models/model.mdl) by `just figure`,
 in the diagram's layout, so the two can be compared directly. Signs are
 computed from the equations; anything that disagrees with the diagram is red
 (`0` means the link has no effect with the current values).
+`just mismatches` lists the same disagreements as text, and fails if there are
+any.
 
 ![Model structure computed from model.mdl](docs/model-from-mdl.svg)
 
@@ -44,10 +46,3 @@ Run `just diagram-to-mdl` to start Claude Code with the
 `docs/model.drawio` (node labels, edge labels and free text boxes), asks about
 missing or conflicting information, and updates `models/model.mdl`. Then run
 `just translate` to regenerate the PySD model.
-
-## TODO
-
-- [x] Create a skill for transforming draw.io diagrams into PySD models.
-  The planned workflow is to integrate online draw.io with Git, pull diagram
-  changes locally, and use Claude with the skill to transform them.
-- [ ] Add a draw.io plugin or MCP integration for Claude.

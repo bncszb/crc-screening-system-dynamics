@@ -1,6 +1,9 @@
 """Draw models/model.mdl in the layout of docs/model.drawio, as docs/model-from-mdl.svg.
 
-Usage: uv run mdl-figure
+Usage: uv run mdl-figure [--check]
+
+Prints every mismatch with the diagram. With --check it only prints them
+(no figure) and exits with status 1 if there are any.
 
 Deterministic: the structure, values and polarities come only from the model;
 the diagram supplies node positions and the expected links for comparison.
@@ -20,6 +23,7 @@ the diagram supplies node positions and the expected links for comparison.
 import math
 import re
 import shutil
+import sys
 import tempfile
 import warnings
 import xml.etree.ElementTree as ET
@@ -35,6 +39,7 @@ from crc_screening.config import (
     FIGURE_INK,
     FIGURE_MISMATCH,
     FIGURE_SVG,
+    MATERIAL_STROKE,
     MDL,
     POLARITY_SAMPLES,
     ROOT,
@@ -63,7 +68,8 @@ class Box:
 
 
 def normalize(name: str) -> str:
-    return " ".join(name.lower().split())
+    """Compare names ignoring case, spacing and Vensim's quotes ("FIT-pozitivitási arány")."""
+    return " ".join(name.strip().strip('"').lower().split())
 
 
 def label_lines(value: str) -> list[str]:
@@ -74,8 +80,8 @@ def label_lines(value: str) -> list[str]:
 
 def read_diagram(
     path: Path = DRAWIO,
-) -> tuple[dict[str, Box], set[tuple[str, str]], dict[tuple[str, str], str]]:
-    """Return connected nodes by name, edges, and edge polarities from the diagram."""
+) -> tuple[dict[str, Box], set[tuple[str, str]], dict[tuple[str, str], str], set[tuple[str, str]]]:
+    """Return connected nodes by name, edges, edge polarities, and material-flow edges (thick arrows)."""
     root = ET.parse(path).getroot().find("diagram/mxGraphModel/root")
     if root is None:
         raise SystemExit(f"{path.name} must be saved uncompressed.")
@@ -89,12 +95,14 @@ def read_diagram(
         if cell.get("id") in connected and lines and geometry is not None:
             names[cell.get("id")] = lines[0]
             boxes[lines[0]] = Box(*(float(geometry.get(k, 0)) for k in ("x", "y", "width", "height")))
-    links, signs = set(), {}
+    links, signs, material = set(), {}, set()
     for edge in edges:
         pair = (names.get(edge.get("source")), names.get(edge.get("target")))
         if None in pair:
             continue
         links.add(pair)
+        if float(parse_style(edge.get("style", "")).get("strokeWidth", 1)) >= MATERIAL_STROKE:
+            material.add(pair)
         texts = label_lines(edge.get("value", "")) + [
             line
             for c in cells
@@ -104,7 +112,31 @@ def read_diagram(
         sign = next((t for t in texts if t in {"+", "-", "?"}), None)
         if sign:
             signs[pair] = sign
-    return boxes, links, signs
+    return boxes, links, signs, material
+
+
+def parse_style(style: str) -> dict[str, str]:
+    return dict(item.partition("=")[::2] for item in style.split(";") if item)
+
+
+def align_material(
+    links: set, signs: dict, material: set, model_links: dict
+) -> tuple[set[tuple[str, str]], dict[tuple[str, str], str]]:
+    """Express diagram material flows the way the model links them.
+
+    An inflow is drawn flow -> stock and expected to be +. An outflow is drawn
+    stock -> flow, but in the model the flow drains the stock: flow -> stock, -.
+    """
+    links, signs = set(links), dict(signs)
+    for source, target in material:
+        if (source, target) not in model_links and (target, source) in model_links:
+            links.discard((source, target))
+            signs.pop((source, target), None)
+            links.add((target, source))
+            signs.setdefault((target, source), "-")
+        else:
+            signs.setdefault((source, target), "+")
+    return links, signs
 
 
 def read_equations(path: Path = MDL) -> dict[str, str]:
@@ -197,8 +229,35 @@ def text(x: float, y: float, content: str, **attrs: str) -> str:
     return f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="middle"{extra}>{escape(content)}</text>'
 
 
-def render(model: Model, boxes: dict[str, Box], links: set, signs: dict) -> str:
-    equations = read_equations(model.mdl)
+@dataclass
+class Comparison:
+    """The model's structure set against the diagram, by diagram name."""
+
+    boxes: dict[str, Box]
+    shown: dict[str, str]  # model py name -> name in the figure
+    added: list[str]  # model stocks the diagram lacks (py names)
+    missing_nodes: list[str]  # diagram elements the model lacks
+    model_links: dict[tuple[str, str], str]  # model link -> polarity
+    links: set[tuple[str, str]]  # diagram links
+    signs: dict[tuple[str, str], str]  # diagram polarities
+
+    def mismatches(self) -> list[str]:
+        found = [f"Element only in the diagram: {name}" for name in self.missing_nodes]
+        found += [f"Stock only in the model: {self.shown[py]}" for py in self.added]
+        for source, target in sorted(set(self.model_links) | self.links):
+            link = f"{source} -> {target}"
+            sign, expected = self.model_links.get((source, target)), self.signs.get((source, target))
+            if sign is None:
+                found.append(f"Link only in the diagram: {link} ({expected or '?'})")
+            elif (source, target) not in self.links:
+                found.append(f"Link only in the model: {link} ({sign})")
+            elif expected and expected != sign:
+                found.append(f"Polarity differs: {link} is {sign} in the model, {expected} in the diagram")
+        return found
+
+
+def compare(model: Model, boxes: dict[str, Box], links: set, signs: dict, material: set | None = None) -> Comparison:
+    boxes = dict(boxes)
     by_name = {normalize(model.real[py]): py for py in model.real}
     shown = {by_name[normalize(n)]: n for n in boxes if normalize(n) in by_name}
     missing_nodes = [n for n in boxes if normalize(n) not in by_name]
@@ -212,6 +271,19 @@ def render(model: Model, boxes: dict[str, Box], links: set, signs: dict) -> str:
         shown[py] = name
 
     model_links = {(shown[s], shown[t]): model.polarity(s, t) for s, t in sorted(model.links(set(shown)))}
+    links, signs = align_material(links, signs, material or set(), model_links)
+    return Comparison(boxes, shown, added, missing_nodes, model_links, links, signs)
+
+
+def render(model: Model, boxes: dict[str, Box], links: set, signs: dict, material: set | None = None) -> str:
+    return draw(model, compare(model, boxes, links, signs, material))
+
+
+def draw(model: Model, comparison: Comparison) -> str:
+    equations = read_equations(model.mdl)
+    boxes, shown, added = comparison.boxes, comparison.shown, comparison.added
+    missing_nodes, model_links = comparison.missing_nodes, comparison.model_links
+    links, signs = comparison.links, comparison.signs
     all_links = sorted(set(model_links) | links)
     pairs = set(all_links)
 
@@ -298,12 +370,22 @@ def render(model: Model, boxes: dict[str, Box], links: set, signs: dict) -> str:
 
 
 def main() -> None:
+    """Write the figure and list the mismatches; with --check, only list them and fail if any."""
     warnings.filterwarnings("ignore", module="pysd")
-    boxes, links, signs = read_diagram()
+    boxes, links, signs, material = read_diagram()
     with tempfile.TemporaryDirectory() as directory:
         model = Model(Path(directory))
-        FIGURE_SVG.write_text(render(model, boxes, links, signs))
-    print(f"Wrote {FIGURE_SVG.relative_to(ROOT)}.")
+        comparison = compare(model, boxes, links, signs, material)
+        if "--check" not in sys.argv:
+            FIGURE_SVG.write_text(draw(model, comparison))
+            print(f"Wrote {FIGURE_SVG.relative_to(ROOT)}.")
+    mismatches = comparison.mismatches()
+    for line in mismatches:
+        print(f"- {line}")
+    if not mismatches:
+        print("The model matches the diagram.")
+    elif "--check" in sys.argv:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

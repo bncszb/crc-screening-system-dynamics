@@ -1,65 +1,73 @@
 {UTF-8}
-A = INTEG(A change, 30)
+Szűrt lakosság = INTEG(Szűrés, 0)
+    ~ fő
+    ~ Készlet. Minden elvégzett tesztet beszámít, ezért meghaladhatja a célpopulációt.
+    |
+Kolonoszkópos várólista = INTEG("Pozitív FIT-beutalók" - Kolonoszkópiák, 5000)
+    ~ fő
+    ~ Készlet.
+    |
+Szűrés = Célpopuláció * Részvételi arány
+    ~ fő/év
+    ~ Áramlás a Szűrt lakosság készletbe.
+    |
+"Pozitív FIT-beutalók" = Szűrés * "FIT-pozitivitási arány"
+    ~ fő/év
+    ~ Áramlás a Kolonoszkópos várólista készletbe.
+    |
+Kolonoszkópiák = Kolonoszkópos kapacitás
+    ~ fő/év
+    ~ Áramlás a Kolonoszkópos várólista készletből.
+    |
+Társas norma = Normaerősség * Szűrt lakosság / Célpopuláció
     ~ dmnl
-    ~ Illustrative stock; increased by C. Initial value 30 taken from the diagram node label (user-confirmed; supersedes the note box value 0).
+    ~ Segédváltozó (R1 hurok).
     |
-A change = (C - A) / Adjustment time A
-    ~ 1/Year
-    ~
+Részvételi arány = Alap részvételi arány * (1 + Társas norma) / (1 + Várakozási érzékenység * Várakozási idő)
+    ~ 1/év
+    ~ Segédváltozó (R1 és B1 hurok).
     |
-B = INTEG(B change, 0)
+Várakozási idő = Kolonoszkópos várólista / Kolonoszkópos kapacitás
+    ~ év
+    ~ Segédváltozó (B1 hurok).
+    |
+Célpopuláció = 2700000
+    ~ fő
+    ~ Paraméter.
+    |
+Alap részvételi arány = 0.15
+    ~ 1/év
+    ~ Paraméter.
+    |
+Normaerősség = 0.5
     ~ dmnl
-    ~ Illustrative stock; increased by A.
+    ~ Paraméter.
     |
-B change = (A - B) / Adjustment time B
-    ~ 1/Year
-    ~
+Várakozási érzékenység = 1
+    ~ 1/év
+    ~ Paraméter.
     |
-C = INTEG(C change, 1)
+"FIT-pozitivitási arány" = 0.07
     ~ dmnl
-    ~ Illustrative stock; decreased by B and D.
+    ~ Paraméter.
     |
-C change = (1 / (1 + B + D) - C) / Adjustment time C
-    ~ 1/Year
-    ~ Assumption: D combines with B additively in the denominator, so it lowers C's target like B does (negative polarity).
-    |
-D = k * E
-    ~ dmnl
-    ~ Illustrative auxiliary; increased by E, decreases C. Assumption: D is proportional to E with multiplier k (user-chosen).
-    |
-E = INTEG(0, 20)
-    ~ dmnl
-    ~ Illustrative stock; increases D. Initial value 20 from the diagram node label. Assumption: E has no inflows or outflows (none drawn), so it stays at 20; unit dmnl like the other stocks.
-    |
-k = 1
-    ~ dmnl
-    ~ Sensitivity of D to E. Assumption: k = 1 (user-chosen), so D = 0 and results match the model before E was added.
-    |
-Adjustment time A = 1
-    ~ Year
-    ~
-    |
-Adjustment time B = 1
-    ~ Year
-    ~
-    |
-Adjustment time C = 1
-    ~ Year
-    ~
+Kolonoszkópos kapacitás = 20000
+    ~ fő/év
+    ~ Paraméter.
     |
 INITIAL TIME = 0
-    ~ Year
+    ~ év
     ~
     |
-FINAL TIME = 20
-    ~ Year
+FINAL TIME = 10
+    ~ év
     ~
     |
 TIME STEP = 0.125
-    ~ Year
+    ~ év
     ~
     |
 SAVEPER = TIME STEP
-    ~ Year
+    ~ év
     ~
     |
