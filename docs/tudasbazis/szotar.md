@@ -23,5 +23,22 @@
 | érzékenységvizsgálat | sensitivity analysis | mely feltevések befolyásolják az eredményt |
 | forgatókönyv | scenario | egy beavatkozás szimulációja |
 | impulzuskísérlet | pulse experiment | egyszeri beavatkozás, majd a hatás tartósságának mérése |
-| FIT (széklet immunkémiai teszt) | faecal immunochemical test | a szűrés első lépése |
-| célcsoport, célpopuláció | target population | a szűrésre jogosultak köre |
+
+## Vastagbélszűrés
+
+Részletesen: [a magyarországi vastagbélszűrés](vastagbelszures.md).
+
+| Magyar | Angol | Röviden |
+|---|---|---|
+| szervezett (organizált) szűrés | organised screening | az ellátórendszer által kezdeményezett és finanszírozott, rendszeresen ismételt szűrés |
+| célpopuláció | target population | az adott területen élő, életkor alapján veszélyeztetett lakosság (vastagbélszűrésnél 50–70 év) |
+| szűrésre jogosultak | eligible population | a célpopuláció a nem hívhatók (pl. korábban operáltak) nélkül |
+| meghívottak | invited population | a meghívást kapott személyek; évente frissülő, dinamikus kohort |
+| egyedi meghívás | individual invitation | saját jelentkezésre, az ütemezésen kívül küldött mintavételi csomag |
+| meghívási arány | invitation coverage | a ciklusban meghívott jogosultak a jogosult célpopuláció arányában |
+| részvételi arány (compliance) | participation rate, uptake | a szűrésen részt vettek a meghívottak arányában |
+| székletvér-vizsgálat, FIT | faecal immunochemical test (FIT) | a székletben rejtett vér immunkémiai kimutatása; a szűrés első lépése |
+| negatív lelet | negative result | rejtett vér nem volt kimutatható |
+| nem-negatív lelet | non-negative (positive) result | rejtett vér volt kimutatható; vastagbéltükrözés következik |
+| értékelhetetlen lelet | inadequate (unevaluable) result | technikai hiba; a mintavétel egyszer megismételhető |
+| vastagbéltükrözés, kolonoszkópia | colonoscopy | a szűrés második lépése nem-negatív lelet után |

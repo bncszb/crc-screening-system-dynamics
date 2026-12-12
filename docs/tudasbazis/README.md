@@ -12,7 +12,9 @@ projekt aktuális modelljéből. A számok szemléltetők.
    erős erősítő hurkok kereséséig.
 4. [Kalibrálás és elemzés](kalibralas-es-elemzes.md): adatok, illesztés,
    érvényesítés, forgatókönyvek, egyszeri beavatkozások.
-5. [Szótár](szotar.md): magyar–angol szakszavak.
+5. [A magyarországi vastagbélszűrés](vastagbelszures.md): jogosultság, a
+   szűrés lépései, fogalmak és indikátorok.
+6. [Szótár](szotar.md): magyar–angol szakszavak.
 
 A diagram rajzolásához: [rajzolási útmutató](../rajzolasi-utmutato.md).
 
